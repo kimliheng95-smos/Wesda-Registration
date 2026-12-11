@@ -20,10 +20,15 @@
 const MAX_PHOTOS = 10;
 const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB per image (Telegram photo limit)
 
-function getAllowedOrigin(request, env) {
+function getAllowedOrigin(request, env, url) {
   const origin = request.headers.get("Origin") || "";
   const raw = (env.ALLOWED_ORIGIN || "").trim();
-  if (!raw) return origin || "*";
+  if (!raw) {
+    if (env.ASSETS) {
+      return origin === url.origin ? origin : "";
+    }
+    return origin || "*";
+  }
   const allowList = raw.split(",").map((s) => s.trim()).filter(Boolean);
   return allowList.includes(origin) ? origin : "";
 }
@@ -96,10 +101,18 @@ async function callTelegram(botToken, method, formData) {
 
 export default {
   async fetch(request, env) {
-    const allowedOrigin = getAllowedOrigin(request, env);
+    const url = new URL(request.url);
+
+    // When deployed with Cloudflare Workers Static Assets, let ASSETS serve pages/images
+    if (env.ASSETS && url.pathname !== "/api/register") {
+      return env.ASSETS.fetch(request);
+    }
+
+    const allowedOrigin = getAllowedOrigin(request, env, url);
+    const enforceOrigin = Boolean(env.ALLOWED_ORIGIN || env.ASSETS);
 
     if (request.method === "OPTIONS") {
-      if (env.ALLOWED_ORIGIN && !allowedOrigin) {
+      if (enforceOrigin && !allowedOrigin) {
         return new Response("Forbidden origin", { status: 403 });
       }
       return new Response(null, { status: 204, headers: corsHeaders(allowedOrigin) });
@@ -109,7 +122,7 @@ export default {
       return jsonResponse({ ok: false, error: "Method not allowed" }, 405, allowedOrigin);
     }
 
-    if (env.ALLOWED_ORIGIN && !allowedOrigin) {
+    if (enforceOrigin && !allowedOrigin) {
       return jsonResponse({ ok: false, error: "Origin not allowed" }, 403, "");
     }
 

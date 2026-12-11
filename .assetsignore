@@ -1,0 +1,9 @@
+wrangler.jsonc
+cloudflare-worker.js
+functions/
+telegram-secret.local.js
+.assetsignore
+.git/
+.gitignore
+.vscode/
+README.md

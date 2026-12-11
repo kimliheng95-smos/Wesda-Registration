@@ -1,0 +1,9 @@
+{
+  "name": "wesda-registration",
+  "main": "cloudflare-worker.js",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS"
+  }
+}
