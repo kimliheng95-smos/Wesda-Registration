@@ -296,6 +296,49 @@ footer {
     color: rgba(255, 255, 255, .88);
 }
 
+/* Official Sponsors Card */
+.sponsor-card p {
+    margin: 0 0 12px;
+}
+
+.sponsor-showcase {
+    background: linear-gradient(145deg, #2b050a, #140204);
+    border: 1px solid rgba(200, 166, 95, .38);
+    border-radius: 14px;
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    box-shadow: inset 0 1px 0 rgba(255, 232, 179, .12), 0 6px 16px rgba(24, 2, 5, .14);
+}
+
+.sponsor-divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(200, 166, 95, .35), transparent);
+}
+
+.sponsor-logo {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    transition: transform .18s ease;
+}
+
+.sponsor-logo:hover {
+    transform: scale(1.02);
+}
+
+.sponsor-logo-emblem {
+    max-height: 108px;
+}
+
+.sponsor-logo-wide {
+    max-height: 62px;
+}
+
 /* Telegram-style "Send an image" Draft Modal */
 .modal-overlay {
     position: fixed;
@@ -966,6 +1009,15 @@ footer {
         <p>Contact the training organizer if you have questions about the training, payment, or registration confirmation.</p>
         <p><strong>Account holder:</strong> RATHRAKNANDA RITH</p>
         <p><strong>Contact:</strong> [010710555]</p>
+      </div>
+      <div class="panel side-card sponsor-card">
+        <h3>Official Sponsors</h3>
+        <p>Thank you to our official kit sponsor for supporting Wesda Football School.</p>
+        <div class="sponsor-showcase">
+          <img src="Photos/sponsor_1.png" alt="Custom Sports Kit Designs Sponsor Logo" class="sponsor-logo sponsor-logo-emblem" loading="lazy">
+          <div class="sponsor-divider" aria-hidden="true"></div>
+          <img src="Photos/sponsor_2.png" alt="Custom Sports Kit Designs Official Partner Logo" class="sponsor-logo sponsor-logo-wide" loading="lazy">
+        </div>
       </div>
     </aside>
   </main>
