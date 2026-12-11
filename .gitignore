@@ -1,5 +1,7 @@
 telegram-secret.local.js
 *.secret.*
+telegram-secret.local.js
+*.secret.*
 .vscode/
 .DS_Store
 Thumbs.db

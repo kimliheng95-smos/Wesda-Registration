@@ -1053,6 +1053,9 @@ footer {
       window.location.hostname === "localhost" ||
       window.location.hostname === "127.0.0.1";
 
+    const isGithubPages = window.location.hostname.endsWith(".github.io");
+    const defaultPagesProxy = (!isLocalTestEnv && !isGithubPages) ? "/api/register" : "";
+
     let localSecretLoadPromise = null;
     if (!TELEGRAM_CONFIG.PROXY_URL && isLocalTestEnv) {
       localSecretLoadPromise = new Promise(function (resolve) {
@@ -1070,7 +1073,7 @@ footer {
       }
       const localCfg = isLocalTestEnv && window.__LOCAL_TELEGRAM_CONFIG__ ? window.__LOCAL_TELEGRAM_CONFIG__ : {};
       return {
-        PROXY_URL: (TELEGRAM_CONFIG.PROXY_URL || "").trim(),
+        PROXY_URL: (TELEGRAM_CONFIG.PROXY_URL || defaultPagesProxy).trim(),
         BOT_TOKEN: (TELEGRAM_CONFIG.BOT_TOKEN || localCfg.BOT_TOKEN || "").trim(),
         CHAT_ID: String(TELEGRAM_CONFIG.CHAT_ID || localCfg.CHAT_ID || "").trim(),
         THREAD_ID: String(TELEGRAM_CONFIG.THREAD_ID || localCfg.THREAD_ID || "").trim()
