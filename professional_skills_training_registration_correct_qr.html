@@ -952,13 +952,9 @@ footer {
             </select>
           </div>
           <div class="field">
-            <label for="organization">Organization / company</label>
-            <input id="organization" name="organization" maxlength="120" placeholder="Your organization">
+            <label for="trainingDate">Date of birth</label>
+            <input id="trainingDate" name="trainingDate" type="date">
           </div>
-        </div>
-        <div class="field">
-          <label for="trainingDate">Date of birth</label>
-          <input id="trainingDate" name="trainingDate" type="date">
         </div>
 
         <div class="section-title">3. Payment information</div>
@@ -1364,7 +1360,6 @@ footer {
         phone: document.getElementById("phone").value.trim(),
         email: document.getElementById("email").value.trim(),
         gender: document.getElementById("gender").value.trim(),
-        organization: document.getElementById("organization").value.trim(),
         dateOfBirth: document.getElementById("trainingDate").value.trim(),
         submittedAt: getAutoDateTime()
       };
@@ -1378,7 +1373,6 @@ footer {
 
       if (data.email) lines.push("Email: " + data.email);
       if (data.gender) lines.push("Gender: " + data.gender);
-      if (data.organization) lines.push("Organization: " + data.organization);
       if (data.dateOfBirth) lines.push("Date of Birth: " + data.dateOfBirth);
 
       lines.push("");
