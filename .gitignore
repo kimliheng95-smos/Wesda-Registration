@@ -1,0 +1,7 @@
+telegram-secret.local.js
+*.secret.*
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+test
