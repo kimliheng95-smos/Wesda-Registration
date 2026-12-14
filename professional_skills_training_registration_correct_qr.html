@@ -1162,6 +1162,149 @@ footer {
     background: #15803d;
     transform: translateY(-1px);
 }
+
+/* Player / Child Portrait Upload Box */
+.player-photo-box {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px;
+    border: 2px dashed #cbd5e1;
+    border-radius: 13px;
+    background: #f8fafc;
+    transition: border-color .16s, background .16s;
+}
+
+.player-photo-box.has-photo {
+    border-style: solid;
+    border-color: #16a34a;
+    background: #f0fdf4;
+}
+
+.player-photo-box.has-error {
+    border-color: #dc2626;
+    background: #fef2f2;
+}
+
+.player-photo-preview {
+    width: 82px;
+    height: 82px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.player-photo-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.player-photo-placeholder {
+    font-size: 1.7rem;
+    color: #94a3b8;
+}
+
+.player-photo-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.player-photo-info strong {
+    font-size: .9rem;
+    color: var(--ink);
+    word-break: break-word;
+}
+
+.player-photo-info > span {
+    font-size: .8rem;
+    color: var(--muted);
+    line-height: 1.4;
+}
+
+.player-photo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.photo-pick-btn,
+.photo-clear-btn {
+    width: auto;
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-size: .84rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.photo-pick-btn {
+    background: #b30000;
+    color: #ffffff;
+}
+
+.photo-pick-btn:hover {
+    background: #7a0000;
+}
+
+.photo-clear-btn {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.photo-clear-btn:hover {
+    background: #cbd5e1;
+}
+
+.player-photo-err {
+    display: none;
+    margin-top: 4px;
+    color: #b91c1c;
+    font-size: .82rem;
+    font-weight: 700;
+}
+
+.player-photo-err.show {
+    display: block;
+}
+
+.tg-player-summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: rgba(84, 210, 180, .12);
+    border: 1px solid rgba(84, 210, 180, .3);
+    font-size: .84rem;
+    color: #d1fae5;
+}
+
+.tg-player-thumb {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, .25);
+}
+
+@media (max-width: 520px) {
+    .player-photo-box {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
   </style>
 </head>
 <body>
@@ -1228,6 +1371,24 @@ footer {
           <div class="field">
             <label for="trainingDate" id="lblDob">ថ្ងៃខែឆ្នាំកំណើត</label>
             <input id="trainingDate" name="trainingDate" type="date">
+          </div>
+        </div>
+        <div class="field">
+          <label for="playerPhotoInput"><span id="lblPlayerPhoto">រូបថតសមីខ្លួន (រូបកុមារ/អ្នកហ្វឹកហាត់)</span> <span class="required">*</span></label>
+          <div class="player-photo-box" id="playerPhotoBox">
+            <input id="playerPhotoInput" class="visually-hidden-input" type="file" accept="image/*">
+            <div class="player-photo-preview" id="playerPhotoPreview">
+              <span class="player-photo-placeholder" id="playerPhotoPlaceholder">📷</span>
+            </div>
+            <div class="player-photo-info">
+              <strong id="playerPhotoStatus">មិនទាន់បានជ្រើសរើសរូបសមីខ្លួនទេ</strong>
+              <span id="playerPhotoHint">សូមដាក់រូបថតកុមារ/អ្នកហ្វឹកហាត់ ១ សន្លឹក (JPG, PNG, WEBP)</span>
+              <div class="player-photo-actions">
+                <button type="button" class="photo-pick-btn" id="pickPlayerPhotoBtn">ជ្រើសរូបសមីខ្លួន</button>
+                <button type="button" class="photo-clear-btn" id="clearPlayerPhotoBtn" hidden>លុបចេញ</button>
+              </div>
+              <div class="player-photo-err" id="playerPhotoError" role="alert"></div>
+            </div>
           </div>
         </div>
 
@@ -1343,6 +1504,11 @@ footer {
 
       <div class="tg-body">
         <input id="receiptPhotosInput" class="visually-hidden-input" type="file" accept="image/*" multiple>
+
+        <div class="tg-player-summary" id="modalPlayerSummary" hidden>
+          <img class="tg-player-thumb" id="modalPlayerThumb" alt="Player photo preview">
+          <span id="modalPlayerSummaryText"></span>
+        </div>
 
         <div class="tg-photo-stage" id="photoStage"></div>
 
@@ -1488,9 +1654,9 @@ footer {
       })
     });
 
-    const MAX_PHOTOS = 10;
+    const MAX_PHOTOS = 9; // Up to 9 ABA receipt photos + 1 required player portrait = 10 total (Telegram/Worker max)
     const MAX_RAW_FILE_MB = 20;
-    const TELEGRAM_SAFE_PHOTO_BYTES = 8 * 1024 * 1024; // Auto-compress photo above 8 MB (Telegram photo limit is 10 MB)
+    const TELEGRAM_SAFE_PHOTO_BYTES = 4 * 1024 * 1024; // Auto-compress photo above 4 MB for fast mobile upload & Telegram limits
     const SUBMIT_COOLDOWN_MS = 20000;
 
     const form = document.getElementById("registrationForm");
@@ -1522,6 +1688,18 @@ footer {
     const optGenderMale = document.getElementById("optGenderMale");
     const optGenderPreferNot = document.getElementById("optGenderPreferNot");
     const lblDob = document.getElementById("lblDob");
+    const lblPlayerPhoto = document.getElementById("lblPlayerPhoto");
+    const playerPhotoBox = document.getElementById("playerPhotoBox");
+    const playerPhotoInput = document.getElementById("playerPhotoInput");
+    const playerPhotoPreview = document.getElementById("playerPhotoPreview");
+    const playerPhotoStatus = document.getElementById("playerPhotoStatus");
+    const playerPhotoHint = document.getElementById("playerPhotoHint");
+    const pickPlayerPhotoBtn = document.getElementById("pickPlayerPhotoBtn");
+    const clearPlayerPhotoBtn = document.getElementById("clearPlayerPhotoBtn");
+    const playerPhotoError = document.getElementById("playerPhotoError");
+    const modalPlayerSummary = document.getElementById("modalPlayerSummary");
+    const modalPlayerThumb = document.getElementById("modalPlayerThumb");
+    const modalPlayerSummaryText = document.getElementById("modalPlayerSummaryText");
     const sec2Title = document.getElementById("sec2Title");
     const planSubtitle = document.getElementById("planSubtitle");
     const monthlyBadge = document.getElementById("monthlyBadge");
@@ -1622,6 +1800,15 @@ footer {
         optGenderMale: "ប្រុស",
         optGenderPreferNot: "មិនចង់បញ្ជាក់",
         lblDob: "ថ្ងៃខែឆ្នាំកំណើត",
+        lblPlayerPhoto: "រូបថតសមីខ្លួន (រូបកុមារ/អ្នកហ្វឹកហាត់)",
+        playerPhotoNone: "មិនទាន់បានជ្រើសរើសរូបសមីខ្លួនទេ",
+        playerPhotoReady: "បានជ្រើសរូបសមីខ្លួន៖ {name}",
+        playerPhotoHint: "សូមដាក់រូបថតកុមារ/អ្នកហ្វឹកហាត់ ១ សន្លឹក — នឹងផ្ញើរួមជាមួយវិក្កយបត្រ ABA (ទាំងអស់ ២ រូប)",
+        pickPlayerPhotoBtn: "ជ្រើសរូបសមីខ្លួន",
+        changePlayerPhotoBtn: "ប្តូររូបសមីខ្លួន",
+        clearPlayerPhotoBtn: "លុបចេញ",
+        needPlayerPhotoErr: "សូមជ្រើសរើសរូបថតសមីខ្លួន (១ សន្លឹក) ជាមុនសិន។",
+        modalPlayerAttached: "រូបសមីខ្លួនបានភ្ជាប់៖ {name} (+ វិក្កយបត្រ ABA ខាងក្រោម)",
         sec2Title: "២. ជ្រើសរើសកញ្ចប់ហ្វឹកហាត់",
         planSubtitle: "ជ្រើសរើសកញ្ចប់បង់ប្រាក់សម្រាប់ការហ្វឹកហាត់របស់ប្អូនៗ (ណែនាំ៖ បង់ប្រចាំខែ $15 ស្រួល និងចំណេញជាង!)",
         monthlyBadge: "⭐ ណែនាំ · ចំណេញជាងបង់រាយ",
@@ -1656,8 +1843,8 @@ footer {
         summaryLblMethod: "វិធីបង់ប្រាក់",
         summaryLblTotal: "សរុប",
         howToTitle: "របៀបចុះឈ្មោះ",
-        howToStep1: "បំពេញព័ត៌មានផ្ទាល់ខ្លួន និងរើសកញ្ចប់ប្រចាំខែ ($15) ឬប្រចាំថ្ងៃ ($2)។",
-        howToStep3: "ចុច ដាក់ស្នើការចុះឈ្មោះ ហើយបន្ថែមរូបភាពវិក្កយបត្រ ABA របស់អ្នក។",
+        howToStep1: "បំពេញព័ត៌មានផ្ទាល់ខ្លួន ភ្ជាប់រូបថតសមីខ្លួន និងរើសកញ្ចប់ប្រចាំខែ ($15) ឬប្រចាំថ្ងៃ ($2)។",
+        howToStep3: "ចុច ដាក់ស្នើការចុះឈ្មោះ ហើយបន្ថែមរូបភាពវិក្កយបត្រ ABA (សរុបផ្ញើទាំង ២ រូប)។",
         howToStep4: "រង់ចាំអ្នករៀបចំត្រួតពិនិត្យ និងបញ្ជាក់ការបង់ប្រាក់។",
         helpTitle: "ត្រូវការជំនួយ?",
         helpDesc: "សូមទាក់ទងមកអ្នករៀបចំប្រសិនបើអ្នកមានសំណួរអំពីការហ្វឹកហាត់ ការបង់ប្រាក់ ឬការបញ្ជាក់ការចុះឈ្មោះ។",
@@ -1676,7 +1863,10 @@ footer {
         cancelBtn: "បោះបង់",
         sendBtn: "ផ្ញើចេញ",
         sendingBtn: "កំពុងផ្ញើ...",
-        needPhotoErr: "សូមចុច បន្ថែមរូប ដើម្បីភ្ជាប់រូបភាពប្រតិបត្តិការបាញ់លុយយ៉ាងតិច ១ រូបភាព។",
+        needPhotoErr: "សូមចុច បន្ថែមរូប ដើម្បីភ្ជាប់រូបភាពប្រតិបត្តិការបាញ់លុយ ABA យ៉ាងតិច ១ រូបភាព (សរុបជាមួយរូបសមីខ្លួន ២ រូប)។",
+        invalidFileNotImg: "\"{name}\" មិនមែនជាឯកសាររូបភាពទេ។",
+        invalidFileTooBig: "\"{name}\" មានទំហំធំជាង {mb} MB។",
+        invalidFileSig: "\"{name}\" មិនអាចផ្ទៀងផ្ទាត់ជាប្រភេទរូបភាពត្រឹមត្រូវបានទេ។",
         cooldownAlert: "សូមរង់ចាំ {s} វិនាទីទៀត មុនពេលដាក់ស្នើការចុះឈ្មោះម្តងទៀត។",
         successTitle: "ដាក់ស្នើជោគជ័យ!",
         successDesc: "ការចុះឈ្មោះ និងរូបភាពប្រតិបត្តិការបាញ់លុយរបស់អ្នកត្រូវបានផ្ញើដោយជោគជ័យ! សូមរង់ចាំការបញ្ជាក់ពីអ្នករៀបចំ។",
@@ -1746,6 +1936,15 @@ footer {
         optGenderMale: "Male",
         optGenderPreferNot: "Prefer not to say",
         lblDob: "Date of birth",
+        lblPlayerPhoto: "Player / Student Photo",
+        playerPhotoNone: "No player photo chosen yet",
+        playerPhotoReady: "Player photo attached: {name}",
+        playerPhotoHint: "Attach 1 clear photo of the player — sent together with your ABA receipt (2 photos total)",
+        pickPlayerPhotoBtn: "Choose player photo",
+        changePlayerPhotoBtn: "Change photo",
+        clearPlayerPhotoBtn: "Remove",
+        needPlayerPhotoErr: "Please upload 1 player photo before submitting.",
+        modalPlayerAttached: "Player photo attached: {name} (+ ABA receipt below)",
         sec2Title: "2. Choose your training plan",
         planSubtitle: "Choose a payment option for young players (Recommended: Monthly $15 is easier and better value!)",
         monthlyBadge: "⭐ RECOMMENDED · BEST VALUE",
@@ -1780,8 +1979,8 @@ footer {
         summaryLblMethod: "Payment method",
         summaryLblTotal: "Total",
         howToTitle: "How to register",
-        howToStep1: "Complete your participant information & pick Monthly ($15) or Daily ($2).",
-        howToStep3: "Click Submit registration and add your ABA payment receipt photo(s).",
+        howToStep1: "Fill player info, upload 1 player photo & pick Monthly ($15) or Daily ($2).",
+        howToStep3: "Click Submit registration and add your ABA receipt photo (sends both photos).",
         howToStep4: "Wait for the organizer to verify your payment.",
         helpTitle: "Need help?",
         helpDesc: "Contact the training organizer if you have questions about the training, payment, or registration confirmation.",
@@ -1800,7 +1999,10 @@ footer {
         cancelBtn: "Cancel",
         sendBtn: "Send",
         sendingBtn: "Sending...",
-        needPhotoErr: "Please click Add to attach at least 1 ABA payment receipt photo.",
+        needPhotoErr: "Please click Add to attach your ABA payment receipt photo (sends 2 photos with player photo).",
+        invalidFileNotImg: "\"{name}\" is not an image file.",
+        invalidFileTooBig: "\"{name}\" is larger than {mb} MB.",
+        invalidFileSig: "\"{name}\" failed image file verification.",
         cooldownAlert: "Please wait {s} seconds before submitting another registration.",
         successTitle: "Submit Success!",
         successDesc: "Your registration and payment receipt photo(s) have been sent successfully! Please wait for organizer confirmation.",
@@ -1864,6 +2066,7 @@ footer {
     }
 
     let selectedPhotos = []; // Array of { id, file, previewUrl }
+    let selectedPlayerPhoto = null; // { file, previewUrl }
     let isSending = false;
     let lastSubmittedAtMs = 0;
     let isUpdatingIntegrityUi = false;
@@ -2083,6 +2286,10 @@ footer {
       if (optGenderMale) optGenderMale.textContent = copy.optGenderMale;
       if (optGenderPreferNot) optGenderPreferNot.textContent = copy.optGenderPreferNot;
       if (lblDob) lblDob.textContent = copy.lblDob;
+      if (lblPlayerPhoto) lblPlayerPhoto.textContent = copy.lblPlayerPhoto;
+      if (playerPhotoHint) playerPhotoHint.textContent = copy.playerPhotoHint;
+      if (clearPlayerPhotoBtn) clearPlayerPhotoBtn.textContent = copy.clearPlayerPhotoBtn;
+      renderPlayerPhotoBox();
 
       if (sec2Title) sec2Title.textContent = copy.sec2Title;
       if (planSubtitle) planSubtitle.textContent = copy.planSubtitle;
@@ -2284,6 +2491,74 @@ footer {
     updateAutoDateDisplay();
     setInterval(updateAutoDateDisplay, 30000);
 
+    function clearPlayerPhotoError() {
+      if (playerPhotoBox) playerPhotoBox.classList.remove("has-error");
+      if (playerPhotoError) {
+        playerPhotoError.textContent = "";
+        playerPhotoError.classList.remove("show");
+      }
+    }
+
+    function showPlayerPhotoError(msg) {
+      if (playerPhotoBox) playerPhotoBox.classList.add("has-error");
+      if (playerPhotoError) {
+        playerPhotoError.textContent = msg;
+        playerPhotoError.classList.add("show");
+      }
+    }
+
+    function renderPlayerPhotoBox() {
+      const copy = t();
+      if (!playerPhotoPreview || !playerPhotoStatus || !pickPlayerPhotoBtn || !clearPlayerPhotoBtn) return;
+      playerPhotoPreview.textContent = "";
+      if (selectedPlayerPhoto) {
+        const img = document.createElement("img");
+        img.src = selectedPlayerPhoto.previewUrl;
+        img.alt = selectedPlayerPhoto.file.name;
+        playerPhotoPreview.appendChild(img);
+        playerPhotoStatus.textContent = copy.playerPhotoReady.replace("{name}", selectedPlayerPhoto.file.name);
+        pickPlayerPhotoBtn.textContent = copy.changePlayerPhotoBtn;
+        clearPlayerPhotoBtn.hidden = false;
+        if (playerPhotoBox) playerPhotoBox.classList.add("has-photo");
+      } else {
+        const ph = document.createElement("span");
+        ph.className = "player-photo-placeholder";
+        ph.textContent = "📷";
+        playerPhotoPreview.appendChild(ph);
+        playerPhotoStatus.textContent = copy.playerPhotoNone;
+        pickPlayerPhotoBtn.textContent = copy.pickPlayerPhotoBtn;
+        clearPlayerPhotoBtn.hidden = true;
+        if (playerPhotoBox) playerPhotoBox.classList.remove("has-photo");
+      }
+    }
+
+    function clearPlayerPhoto() {
+      if (selectedPlayerPhoto) {
+        URL.revokeObjectURL(selectedPlayerPhoto.previewUrl);
+        selectedPlayerPhoto = null;
+      }
+      clearPlayerPhotoError();
+      renderPlayerPhotoBox();
+    }
+
+    async function setPlayerPhotoFile(file) {
+      clearPlayerPhotoError();
+      if (!file) return;
+      const errMsg = await validateImageFile(file);
+      if (errMsg) {
+        showPlayerPhotoError(errMsg);
+        return;
+      }
+      if (selectedPlayerPhoto) {
+        URL.revokeObjectURL(selectedPlayerPhoto.previewUrl);
+      }
+      selectedPlayerPhoto = {
+        file: file,
+        previewUrl: URL.createObjectURL(file)
+      };
+      renderPlayerPhotoBox();
+    }
+
     function getFormDataObject() {
       const plan = getSelectedPlan() || PLANS.monthly;
       return {
@@ -2292,6 +2567,7 @@ footer {
         email: document.getElementById("email").value.trim(),
         gender: document.getElementById("gender").value.trim(),
         dateOfBirth: document.getElementById("trainingDate").value.trim(),
+        playerPhotoName: selectedPlayerPhoto ? selectedPlayerPhoto.file.name : "",
         plan: plan.id,
         planShortName: plan.shortName,
         planLabel: plan.label,
@@ -2311,6 +2587,7 @@ footer {
       if (data.gender) lines.push("Gender: " + data.gender);
       if (data.dateOfBirth) lines.push("Date of Birth: " + data.dateOfBirth);
       lines.push("Plan: " + (data.planLabel || PLANS.monthly.label));
+      if (data.playerPhotoName) lines.push("Photos: ABA Payment Receipt + Player Photo (2 photos)");
 
       lines.push("");
       lines.push("Payment (" + (data.planPayAmount || PLANS.monthly.payAmountText) + " - ABA Bank):");
@@ -2340,6 +2617,15 @@ footer {
     function openPhotoModal() {
       const data = getFormDataObject();
       captionDraft.value = buildDraftMessage(data);
+      if (modalPlayerSummary && modalPlayerThumb && modalPlayerSummaryText) {
+        if (selectedPlayerPhoto) {
+          modalPlayerThumb.src = selectedPlayerPhoto.previewUrl;
+          modalPlayerSummaryText.textContent = t().modalPlayerAttached.replace("{name}", selectedPlayerPhoto.file.name);
+          modalPlayerSummary.hidden = false;
+        } else {
+          modalPlayerSummary.hidden = true;
+        }
+      }
       renderPhotoStage();
       clearModalError();
       photoModal.classList.add("show");
@@ -2576,6 +2862,22 @@ footer {
       }
     }
 
+    async function validateImageFile(file) {
+      const copy = t();
+      if (!isImageFile(file)) {
+        return copy.invalidFileNotImg.replace("{name}", file.name);
+      }
+      if (file.size > MAX_RAW_FILE_MB * 1024 * 1024) {
+        return copy.invalidFileTooBig
+          .replace("{name}", file.name)
+          .replace("{mb}", String(MAX_RAW_FILE_MB));
+      }
+      if (!(await hasValidImageSignature(file))) {
+        return copy.invalidFileSig.replace("{name}", file.name);
+      }
+      return "";
+    }
+
     async function addFiles(fileList) {
       clearModalError();
       const incoming = Array.from(fileList || []);
@@ -2584,16 +2886,9 @@ footer {
       const warnings = [];
 
       for (const file of incoming) {
-        if (!isImageFile(file)) {
-          warnings.push('"' + file.name + '" is not an image file.');
-          continue;
-        }
-        if (file.size > MAX_RAW_FILE_MB * 1024 * 1024) {
-          warnings.push('"' + file.name + '" is larger than ' + MAX_RAW_FILE_MB + ' MB.');
-          continue;
-        }
-        if (!(await hasValidImageSignature(file))) {
-          warnings.push('"' + file.name + '" failed image file verification.');
+        const errMsg = await validateImageFile(file);
+        if (errMsg) {
+          warnings.push(errMsg);
           continue;
         }
         const alreadyAdded = selectedPhotos.some(function (p) {
@@ -2815,8 +3110,33 @@ footer {
 
       if (!form.reportValidity()) return;
 
+      if (!selectedPlayerPhoto) {
+        showPlayerPhotoError(t().needPlayerPhotoErr);
+        if (playerPhotoBox && playerPhotoBox.scrollIntoView) {
+          playerPhotoBox.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        if (pickPlayerPhotoBtn) pickPlayerPhotoBtn.focus();
+        return;
+      }
+
       openPhotoModal();
     });
+
+    if (pickPlayerPhotoBtn && playerPhotoInput) {
+      pickPlayerPhotoBtn.addEventListener("click", function () {
+        if (!isSending) playerPhotoInput.click();
+      });
+      playerPhotoInput.addEventListener("change", function () {
+        const picked = playerPhotoInput.files && playerPhotoInput.files[0];
+        if (picked) setPlayerPhotoFile(picked);
+        playerPhotoInput.value = "";
+      });
+    }
+    if (clearPlayerPhotoBtn) {
+      clearPlayerPhotoBtn.addEventListener("click", function () {
+        if (!isSending) clearPlayerPhoto();
+      });
+    }
 
     captionDraft.addEventListener("input", autoResizeCaption);
 
@@ -2888,13 +3208,20 @@ footer {
         return;
       }
 
+      if (!selectedPlayerPhoto) {
+        showModalError(t().needPlayerPhotoErr);
+        return;
+      }
+
       if (selectedPhotos.length === 0) {
         showModalError(t().needPhotoErr);
         return;
       }
 
       const data = getFormDataObject();
-      const files = selectedPhotos.map(function (item) { return item.file; });
+      const files = selectedPhotos
+        .map(function (item) { return item.file; })
+        .concat([selectedPlayerPhoto.file]);
       const draftCaption = captionDraft.value;
       const sendAsDocument = sendAsDocumentCheckbox.checked;
 
@@ -2906,6 +3233,7 @@ footer {
         setSendingState(false);
         closePhotoModal();
         clearAllPhotos();
+        clearPlayerPhoto();
         sendAsDocumentCheckbox.checked = false;
         form.reset();
         applySelectedPlan("monthly");
